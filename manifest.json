@@ -1,0 +1,19 @@
+{
+  "name": "我的学习工作台",
+  "short_name": "学习台",
+  "description": "英语学习 + 中级经济师人力 打卡与题库工作台",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f7fa",
+  "theme_color": "#3b6ef5",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
