@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的学习工作台</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#ffffff; --ink:#1f2933; --sub:#6b7785; --line:#e4e9f0;
+    --brand:#3b6ef5; --brand-soft:#eaf0ff; --green:#1faa6b; --green-soft:#e7f7ef;
+    --amber:#e0992b; --amber-soft:#fdf3e2; --red:#e0483c; --red-soft:#fdeceb;
+    --purple:#7a5cf0; --purple-soft:#f0ecff; --shadow:0 6px 20px rgba(31,41,51,.06);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.6; font-size:15px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:22px 18px 60px}
+  header.top{
+    background:linear-gradient(135deg,#3b6ef5,#6a5cf0); color:#fff;
+    border-radius:var(--radius); padding:22px 26px; box-shadow:var(--shadow);
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;
+  }
+  header.top h1{margin:0;font-size:22px;letter-spacing:.5px}
+  header.top .date{opacity:.92;font-size:14px;margin-top:4px}
+  .stats{display:flex;gap:14px;flex-wrap:wrap}
+  .stat{background:rgba(255,255,255,.16);border-radius:12px;padding:10px 16px;min-width:96px;text-align:center}
+  .stat b{display:block;font-size:20px;line-height:1.1}
+  .stat span{font-size:12px;opacity:.9}
+
+  nav.tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}
+  nav.tabs button{
+    border:none;background:var(--card);color:var(--sub);font-size:15px;font-weight:600;
+    padding:11px 20px;border-radius:12px;cursor:pointer;box-shadow:var(--shadow);transition:.15s;
+  }
+  nav.tabs button.active{background:var(--brand);color:#fff}
+  nav.tabs button:hover{transform:translateY(-1px)}
+
+  .panel{display:none;animation:fade .25s ease}
+  .panel.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--card);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow);margin-bottom:18px}
+  .card h2{margin:0 0 14px;font-size:17px;display:flex;align-items:center;gap:8px}
+  .card h2 .dot{width:9px;height:9px;border-radius:50%;background:var(--brand)}
+  .row{display:flex;gap:16px;flex-wrap:wrap}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:720px){
+    .grid2{grid-template-columns:1fr}
+    header.top{flex-direction:column;align-items:stretch}
+    .stats{width:100%;justify-content:space-between}
+    .stat{flex:1;min-width:0;padding:8px 6px}
+    .stat b{font-size:17px}
+    nav.tabs{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0;margin:14px 0}
+    .timer{flex-direction:column;align-items:stretch}
+    .timer .clock{text-align:center}
+    .timer .btn{width:100%;text-align:center}
+    .row{flex-direction:column}
+    .vocab .w{font-size:15px}
+  }
+
+  label.fld{display:block;font-size:13px;color:var(--sub);margin-bottom:6px}
+  input[type=number],input[type=date],input[type=text],input[type=password],select{
+    width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff;color:var(--ink);
+  }
+  input:focus,select:focus{outline:none;border-color:var(--brand)}
+
+  .pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:600}
+  .pill.blue{background:var(--brand-soft);color:var(--brand)}
+  .pill.green{background:var(--green-soft);color:var(--green)}
+  .pill.amber{background:var(--amber-soft);color:var(--amber)}
+  .pill.purple{background:var(--purple-soft);color:var(--purple)}
+
+  .task{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:#fcfdff}
+  .task input[type=checkbox]{width:18px;height:18px;margin-top:3px;accent-color:var(--green);cursor:pointer}
+  .task .body{flex:1}
+  .task .body .t{font-weight:600}
+  .task .body .d{font-size:13px;color:var(--sub);margin-top:2px}
+  .task.done{opacity:.6;background:#f3f5f7}
+  .task.done .t{text-decoration:line-through}
+
+  .vocab{width:100%;border-collapse:collapse;font-size:14px}
+  .vocab th,.vocab td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+  .vocab th{color:var(--sub);font-size:12px;font-weight:600}
+  .vocab .w{font-weight:700}
+  .vocab .ph{color:var(--brand);font-size:13px}
+
+  .passage{background:#fbfcfe;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14.5px}
+  .passage h4{margin:0 0 8px;color:var(--brand)}
+  .q{margin-top:10px;font-size:14px}
+  .ttsBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--brand-soft);border:1px solid #cdddff;border-radius:12px;padding:10px 14px;margin:0 0 16px;font-size:14px}
+  .speakBtn{display:inline-flex;align-items:center;gap:6px;background:var(--brand);color:#fff;border:none;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;line-height:1}
+  .speakBtn:hover{opacity:.92}
+  .speakBtn.small{padding:3px 9px;font-size:12px;border-radius:8px;background:var(--brand-soft);color:var(--brand);border:1px solid #cdddff}
+  .ttsRow{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hint{color:var(--sub);font-size:13px}
+  #ttsRate{accent-color:var(--brand);vertical-align:middle}
+  .listenWrap{display:flex;flex-direction:column;margin:4px 0 2px}
+  .bubble{position:relative;max-width:90%;margin:7px 0;padding:9px 42px 9px 12px;border-radius:14px;font-size:14px;line-height:1.55}
+  .bubble.a{background:#eef2f7;margin-right:auto}
+  .bubble.b{background:var(--brand-soft);margin-left:auto}
+  .bubble .sp{font-size:11px;font-weight:700;color:var(--brand);margin-bottom:3px;letter-spacing:.5px}
+  .bubble .en{font-weight:600;color:#1f2d3d}
+  .bubble .tr{color:var(--sub);font-size:13px;margin-top:3px}
+  .bubble .speakBtn.small{position:absolute;top:8px;right:8px;padding:2px 7px;font-size:11px}
+  .tr{color:var(--sub);font-size:13px;margin-top:6px;line-height:1.55}
+  .hideZh .tr{display:none}
+  .zhToggle{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--sub);cursor:pointer;user-select:none;margin-left:2px}
+  .q b{color:var(--ink)}
+
+  .timer{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--brand-soft);border-radius:14px;padding:16px 18px}
+  .timer .clock{font-size:38px;font-weight:700;color:var(--brand);font-variant-numeric:tabular-nums;min-width:130px}
+  .btn{border:none;border-radius:10px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s}
+  .btn.primary{background:var(--brand);color:#fff}
+  .btn.green{background:var(--green);color:#fff}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--sub)}
+  .btn:hover{transform:translateY(-1px);opacity:.95}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+  .phase{border-left:3px solid var(--brand);padding:4px 0 4px 14px;margin-bottom:14px}
+  .phase .ph{font-weight:700;font-size:15px}
+  .phase .wk{font-size:13px;color:var(--sub);margin-top:2px}
+
+  .chapter{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;font-size:14px}
+  .chapter input[type=checkbox]{width:17px;height:17px;accent-color:var(--green);cursor:pointer}
+  .chapter .tag{margin-left:auto;font-size:12px;color:var(--sub)}
+  .progressbar{height:10px;background:var(--line);border-radius:999px;overflow:hidden}
+  .progressbar > i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#3fc98a);width:0;transition:.4s}
+
+  .quiz{border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .quiz .meta{font-size:13px;color:var(--sub);margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .quiz .qtext{font-size:16px;font-weight:600;margin-bottom:14px}
+  .opt{display:block;padding:11px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:9px;cursor:pointer;font-size:14.5px;transition:.12s}
+  .opt:hover{background:#f6f9ff}
+  .opt.sel{border-color:var(--brand);background:var(--brand-soft)}
+  .opt.correct{border-color:var(--green);background:var(--green-soft)}
+  .opt.wrong{border-color:var(--red);background:var(--red-soft)}
+  .opt .mk{font-weight:700;margin-right:8px}
+  .explain{background:var(--amber-soft);border-radius:10px;padding:12px 14px;font-size:14px;margin-top:6px;display:none}
+  .explain.show{display:block}
+  .quiz .foot{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
+  .scoreband{font-size:14px}
+  .wronglist{font-size:13px}
+  .wronglist li{margin-bottom:6px}
+  .wronglist a{color:var(--brand);cursor:pointer}
+
+  .reslink{font-size:13.5px;color:var(--sub);line-height:1.9}
+  .reslink a{color:var(--brand);text-decoration:none}
+  .reslink a:hover{text-decoration:underline}
+
+  .note{font-size:12.5px;color:var(--sub);margin-top:8px}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .overview-item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+  .overview-item .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+  .overview-item .tx b{display:block}
+  .overview-item .tx span{font-size:13px;color:var(--sub)}
+  .miniStat{font-size:13px;color:var(--sub);margin-left:auto;white-space:nowrap}
+  footer{text-align:center;color:var(--sub);font-size:12.5px;margin-top:24px}
+  .clearbtn{font-size:12px;color:var(--red);cursor:pointer;background:none;border:none;text-decoration:underline}
+  code{background:#eef1f6;padding:1px 6px;border-radius:6px;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>📚 我的学习工作台</h1>
+      <div class="date" id="todayDate">—</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="stStreak">0</b><span>英语连续天数</span></div>
+      <div class="stat"><b id="stEnMin">0</b><span>今日英语分钟</span></div>
+      <div class="stat"><b id="stChap">0/0</b><span>经济师章节</span></div>
+      <div class="stat"><b id="stCountdown">—</b><span>距考试(天)</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="active" data-tab="en">🇬🇧 英语学习</button>
+    <button data-tab="ec">💼 中级经济师·人力</button>
+    <button data-tab="ov">🧭 今日总览</button>
+  </nav>
+
+  <!-- ============ 英语 ============ -->
+  <section class="panel active" id="panel-en">
+    <div class="card">
+      <h2><span class="dot"></span>今日英语目标</h2>
+      <div class="row">
+        <div style="flex:1;min-width:200px">
+          <label class="fld">每日目标学习时长（分钟）</label>
+          <input type="number" id="enTarget" min="5" max="240" value="30">
+          <div class="note">建议每天固定一个能坚持的量，比偶尔猛学更有效。</div>
+        </div>
+        <div style="flex:2;min-width:260px">
+          <label class="fld">番茄计时器（按目标时长自动打卡）</label>
+          <div class="timer">
+            <div class="clock" id="enClock">30:00</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn primary" id="enStart">▶ 开始</button>
+              <button class="btn ghost" id="enPause" disabled>⏸ 暂停</button>
+              <button class="btn ghost" id="enReset">↺ 重置</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>今日学习包 <span class="pill blue" id="enLessonNo">Lesson 1</span></h2>
+      <div class="note" style="margin:-6px 0 14px">资料每天自动轮换，跟着下面 4 个板块学完即可，每个板块约占总时长的 1/4。</div>
+      <div class="ttsBar">🔊 <b>语音跟读</b>：语速 <input type="range" id="ttsRate" min="0.5" max="1.2" step="0.05" value="0.85"> <span id="ttsRateVal">0.85</span> <button class="speakBtn" id="ttsStop">⏹ 停止</button> <label class="zhToggle"><input type="checkbox" id="zhToggle" checked> 显示中文</label> <span class="hint">点资料旁的「🔊」听发音</span></div>
+
+      <h3 style="font-size:15px;margin:6px 0">① 词汇（8 个，建议 1/4 时间）</h3>
+      <table class="vocab" id="enVocab"></table>
+
+      <h3 style="font-size:15px;margin:18px 0 8px">② 阅读 + 理解（建议 1/4 时间）</h3>
+      <div class="passage" id="enReading"></div>
+
+      <h3 style="font-size:15px;margin:18px 0 8px">③ 听力 / 跟读（建议 1/4 时间）</h3>
+      <div class="passage" id="enListening"></div>
+
+      <h3 style="font-size:15px;margin:18px 0 8px">④ 口语 / 写作输出（建议 1/4 时间）</h3>
+      <div class="passage" id="enSpeaking"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>今日打卡</h2>
+      <div id="enTasks"></div>
+      <div class="row" style="margin-top:6px;align-items:center">
+        <div style="flex:1;min-width:180px">
+          <label class="fld">今日实际学习分钟（计时结束会自动填入）</label>
+          <input type="number" id="enActual" min="0" max="600" value="0">
+        </div>
+        <button class="btn green" id="enSave">💾 保存今日记录</button>
+      </div>
+      <div class="note" id="enLogNote"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>免费学习资料推荐</h2>
+      <div class="reslink">
+        • <a href="https://www.bbc.co.uk/learningenglish" target="_blank" rel="noopener">BBC Learning English</a> — 地道短句、6 Minute English 听力<br>
+        • <a href="https://www.voalearningenglish.com" target="_blank" rel="noopener">VOA Learning English</a> — 慢速英语，适合跟读<br>
+        • <a href="https://www.merriam-webster.com" target="_blank" rel="noopener">Merriam-Webster</a> — 权威词典 + 真人发音<br>
+        • <a href="https://www.coursera.org" target="_blank" rel="noopener">Coursera</a> / <a href="https://www.edx.org" target="_blank" rel="noopener">edX</a> — 英文公开课练听力<br>
+        • App：墨墨背单词 / 不背单词 / 每日英语听力（可配合本工作台使用）
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 中级经济师 ============ -->
+  <section class="panel" id="panel-ec">
+    <div class="card">
+      <h2><span class="dot"></span>考试倒计时 & 设置</h2>
+      <div class="row">
+        <div style="flex:1;min-width:200px">
+          <label class="fld">考试日期（中级经济师通常每年 11 月初）</label>
+          <input type="date" id="ecExamDate" value="2026-11-07">
+        </div>
+        <div style="flex:1;min-width:200px;display:flex;align-items:flex-end">
+          <div style="background:var(--purple-soft);color:var(--purple);border-radius:12px;padding:12px 18px;font-size:15px;font-weight:700">
+            距离考试还有 <span id="ecCountdown">—</span> 天
+          </div>
+        </div>
+      </div>
+      <div class="note">中级经济师考两科：①《经济基础知识》（必考，6 大板块）②《人力资源管理专业知识与实务》。两科同年通过才算合格。</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>三阶段学习规划</h2>
+      <div class="phase">
+        <div class="ph">第一阶段 · 打基础（建议考前 10–12 周）</div>
+        <div class="wk">通读两科教材，按章节顺序理解概念，配合每章例题。目标：建立知识框架，不留空白。</div>
+      </div>
+      <div class="phase" style="border-color:var(--amber)">
+        <div class="ph" style="color:var(--amber)">第二阶段 · 强化刷题（建议考前 5–7 周）</div>
+        <div class="wk">以题库为主，重点攻克重点章节（组织行为、绩效薪酬、劳动力市场），整理错题本。</div>
+      </div>
+      <div class="phase" style="border-color:var(--green)">
+        <div class="ph" style="color:var(--green)">第三阶段 · 冲刺模考（建议考前 1–4 周）</div>
+        <div class="wk">做近 3 年真题/模拟卷，限时训练，回看错题，背诵高频考点与公式。</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2><span class="dot"></span>章节进度</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <span class="scoreband" id="ecChapStat">已完成 0 / 0</span>
+          <span class="miniStat" id="ecChapPct">0%</span>
+        </div>
+        <div class="progressbar" style="margin-bottom:14px"><i id="ecChapBar"></i></div>
+        <div id="ecChapters"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="dot"></span>今日章节任务建议</h2>
+        <div id="ecTodayPlan" class="note">根据进度自动推荐下一章。先勾选上方已完成章节，这里会更新。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>题库练习 <span class="pill purple" id="ecQuizStat">0/0</span></h2>
+      <div class="row" style="margin-bottom:12px">
+        <div style="flex:1;min-width:160px">
+          <label class="fld">按科目筛选</label>
+          <select id="quizSubject">
+            <option value="all">全部</option>
+            <option value="基础">经济基础知识</option>
+            <option value="人力">人力资源管理</option>
+          </select>
+        </div>
+        <div style="flex:1;min-width:160px">
+          <label class="fld">按章节筛选</label>
+          <select id="quizChapter"><option value="all">全部章节</option></select>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:8px">
+          <button class="btn primary" id="quizStart">🎯 开始练习</button>
+          <button class="btn ghost" id="quizWrong">⭐ 只练错题</button>
+        </div>
+      </div>
+
+      <div id="quizArea">
+        <div class="note">选择筛选条件后点「开始练习」。提交后显示正确答案与解析，答错的会自动进错题本。</div>
+      </div>
+
+      <div id="wrongBox" class="card" style="margin-top:16px;background:#fcfdff;display:none">
+        <h2><span class="dot" style="background:var(--red)"></span>我的错题本 <span class="pill amber" id="wrongCount">0</span></h2>
+        <ul class="wronglist" id="wrongList"></ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>备考资料推荐</h2>
+      <div class="reslink">
+        • 教材：中国人事出版社《经济基础知识》《人力资源管理专业知识与实务》（中级）<br>
+        • 刷题：<a href="https://www.hqwx.com" target="_blank" rel="noopener">环球网校</a> / <a href="https://www.chinatat.com" target="_blank" rel="noopener">233网校</a> / 经济师快题库 App<br>
+        • 真题：近 3 年真题卷（每年 11 月考试，分批次机考，题不对外但市面有回忆版）<br>
+        • B站搜索「中级经济师人力 精讲」有大量免费串讲
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 今日总览 ============ -->
+  <section class="panel" id="panel-ov">
+    <div class="card">
+      <h2><span class="dot"></span>今日学习建议</h2>
+      <div id="ovList"></div>
+      <div class="note">每天打开这一页，照着做就行。完成一项就回对应模块勾选打卡。</div>
+    </div>
+    <div class="card">
+      <h2><span class="dot"></span>本周节奏参考</h2>
+      <div class="row">
+        <div style="flex:1;min-width:220px" class="reslink">
+          <b style="color:var(--ink)">工作日（建议每日 75 分钟）</b><br>
+          英语 30 分（词汇+阅读+听力+口语各 ~7 分）<br>
+          经济师 45 分（1 章精读 + 10 道题）
+        </div>
+        <div style="flex:1;min-width:220px" class="reslink">
+          <b style="color:var(--ink)">周末（建议每日 120 分钟）</b><br>
+          英语 30 分（可加量到 45 分）<br>
+          经济师 90 分（2 章 + 20 题 + 错题复盘）
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2><span class="dot"></span>数据管理</h2>
+      <div class="reslink">
+        记录先保存在你本机浏览器（localStorage）作为缓存；若已配置云端同步，会自动上传到 GitHub，手机/电脑共享同一份、长期不丢。<br>
+        <button class="clearbtn" id="clearData">清空本工作台所有学习记录</button>
+        <div class="note" style="margin-top:10px">📱 <b>手机打卡：</b>把这个固定网址（部署到 GitHub Pages 后）<b>添加到主屏幕</b>——iPhone 点分享按钮→“添加到主屏幕”；安卓 Chrome 点菜单→“安装应用”。之后像 App 一样随时打卡，数据自动同步。</div>
+      </div>
+    </div>
+
+    <div class="card" id="syncCard">
+      <h2><span class="dot" style="background:var(--purple)"></span>☁️ 云端同步设置（GitHub）</h2>
+      <div class="reslink">开启后，打卡记录会自动同步到你的 GitHub 仓库，手机/电脑共享同一份数据、长期不丢。令牌(token)只存在你本机浏览器，不会上传给我或任何人。</div>
+      <div class="row" style="margin-top:12px">
+        <div style="flex:1;min-width:140px"><label class="fld">GitHub 用户名</label><input type="text" id="syncOwner" placeholder="你的用户名"></div>
+        <div style="flex:1;min-width:140px"><label class="fld">仓库名</label><input type="text" id="syncRepo" placeholder="study-data"></div>
+        <div style="flex:1;min-width:120px"><label class="fld">分支</label><input type="text" id="syncBranch" value="main"></div>
+      </div>
+      <div style="margin-top:10px"><label class="fld">Personal Access Token（需 repo 权限）</label><input type="password" id="syncToken" placeholder="ghp_..."></div>
+      <div class="row" style="margin-top:12px;align-items:center;flex-wrap:wrap;gap:10px">
+        <button class="btn primary" id="syncSave">💾 保存同步设置</button>
+        <button class="btn ghost" id="syncTest">🔗 测试连接</button>
+        <button class="btn green" id="syncPush">⬆️ 立即上传</button>
+        <button class="btn ghost" id="syncPull">⬇️ 拉取云端</button>
+        <span class="miniStat" id="syncStatus">未配置</span>
+      </div>
+      <div class="note" style="margin-top:10px">① 仓库里需有一个 <code>data.json</code> 文件（内容填 <code>{}</code> 即可），首次上传也会自动创建。② 仓库设为 Private 更安全。③ 若用 GitHub Pages 托管本页面，记得仓库里放本文件并命名为 <code>index.html</code>。</div>
+    </div>
+  </section>
+
+  <footer>个人学习工作台 · 本地缓存 + GitHub 云端同步 · 可随时让我扩充题库或调整计划</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 同步层（本地缓存 + GitHub） ================= */
+const K_STATE='lw_state', K_SYNC='lw_sync';
+function loadLocal(){ try{return JSON.parse(localStorage.getItem(K_STATE))||null;}catch(e){return null;} }
+function saveLocal(s){ localStorage.setItem(K_STATE, JSON.stringify(s)); }
+function getCfg(){ const c=JSON.parse(localStorage.getItem(K_SYNC)||'{}'); return {owner:c.owner,repo:c.repo,branch:c.branch||'main',token:c.token,ok:!!(c.owner&&c.repo&&c.token)}; }
+function hdr(c){ const h={'Accept':'application/vnd.github+json'}; if(c.token)h['Authorization']='Bearer '+c.token; return h; }
+function b64encode(str){ const b=new TextEncoder().encode(str); let bin=''; b.forEach(x=>bin+=String.fromCharCode(x)); return btoa(bin); }
+function b64decode(b64){ const bin=atob(b64.replace(/\s/g,'')); const b=Uint8Array.from(bin,c=>c.charCodeAt(0)); return new TextDecoder().decode(b); }
+function setSync(t){ const e=document.querySelector('#syncStatus'); if(e)e.textContent=t; }
+
+let STATE = loadLocal() || { en:{target:30,actual:0,tasks:{},log:{}}, ec:{examDate:'2026-11-07',chapters:{},wrong:[],quizDone:0} };
+let EN = STATE.en, EC = STATE.ec;
+let pushTimer=null;
+function commit(){ saveLocal({en:EN,ec:EC}); if(getCfg().ok){ if(pushTimer)clearTimeout(pushTimer); pushTimer=setTimeout(push,1500); } }
+
+async function push(){
+  const cfg=getCfg(); if(!cfg.ok) return;
+  const content=b64encode(JSON.stringify({en:EN,ec:EC}));
+  let sha=null;
+  try{ const r=await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/data.json?ref=${cfg.branch}`,{headers:hdr(cfg)}); if(r.ok){const j=await r.json(); sha=j.sha;} }catch(e){}
+  const body={message:'study-sync '+new Date().toISOString(),content,branch:cfg.branch}; if(sha)body.sha=sha;
+  try{
+    const r=await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/data.json`,{method:'PUT',headers:hdr(cfg),body:JSON.stringify(body)});
+    if(r.ok) setSync('✅ 已同步到云端 '+new Date().toLocaleTimeString());
+    else { const j=await r.json().catch(()=>({})); setSync('⚠️ 上传失败 '+r.status+(j.message?': '+j.message:'')); }
+  }catch(e){ setSync('⚠️ 网络错误，已存本地'); }
+}
+async function pull(){
+  const cfg=getCfg(); if(!cfg.ok) return false;
+  try{
+    const r=await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/data.json?ref=${cfg.branch}`,{headers:hdr(cfg)});
+    if(r.status===404) return false;
+    if(!r.ok){ setSync('⚠️ 拉取失败 '+r.status); return false; }
+    const j=await r.json(); const data=JSON.parse(b64decode(j.content));
+    if(data.en) STATE.en=data.en; if(data.ec) STATE.ec=data.ec;
+    EN=STATE.en; EC=STATE.ec; saveLocal(STATE);
+    renderEn(); renderEc(); updateStats();
+    setSync('✅ 已从云端拉取最新');
+    return true;
+  }catch(e){ setSync('⚠️ 拉取出错：'+e.message); return false; }
+}
+
+/* ================= 基础工具 ================= */
+const todayStr = ()=> new Date().toISOString().slice(0,10);
+const dayOfYear = ()=>{ const n=new Date(); const s=new Date(n.getFullYear(),0,0); return Math.floor((n-s)/864e5); };
+const $ = s=>document.querySelector(s);
+const $$ = s=>document.querySelectorAll(s);
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),1800); }
+
+/* ---------- 英语资料库（按天轮换） ---------- */
+const EN_LESSONS = [
+  {vocab:[
+    ["travel","/ˈtrævl/","v./n.","旅行","I love to travel in autumn.","我喜欢在秋天旅行。"],
+    ["destination","/ˌdestɪˈneɪʃn/","n.","目的地","Guilin is a beautiful destination.","桂林是个美丽的目的地。"],
+    ["book","/bʊk/","v.","预订","I booked a hotel online.","我在网上预订了酒店。"],
+    ["luggage","/ˈlʌɡɪdʒ/","n.","行李","Pack your luggage the night before.","前一晚把行李收拾好。"],
+    ["flight","/flaɪt/","n.","航班","The flight departs at 8 a.m.","航班早上 8 点起飞。"],
+    ["local","/ˈloʊkl/","adj./n.","当地的；本地人","Try the local food.","尝尝当地的食物。"],
+    ["ticket","/ˈtɪkɪt/","n.","票","I lost my train ticket.","我把火车票弄丢了。"],
+    ["plan","/plæn/","n./v.","计划","We plan to leave on Friday.","我们计划周五出发。"]
+  ],reading:{title:"Planning a Trip",body:"Before traveling, choose a destination and check the weather. Book your flight and hotel early to save money. Pack light luggage and keep your ticket and ID handy. Talking to local people often gives you the best tips about food and sights.",
+  zh:"出发前，先选好目的地并查看天气。尽早预订机票和酒店能省钱。行李轻装上阵，把票和证件放在手边。和当地人聊聊，往往能拿到关于美食和景点的最好建议。",
+  q:"What does the passage advise doing early to save money?",a:"Book the flight and hotel early."},
+  listening:{title:"At the Airport",lines:[
+    {sp:"A",en:"Where is gate 12?",zh:"12 号登机口在哪？"},
+    {sp:"B",en:"Go straight and turn left.",zh:"直走然后左转。"},
+    {sp:"A",en:"Is my flight on time?",zh:"我的航班准点吗？"},
+    {sp:"B",en:"Yes, it departs at 8.",zh:"准点，8 点起飞。"},
+    {sp:"A",en:"Great, thanks.",zh:"太好了，谢谢。"}],
+  tip:"场景跟读：机场常用 'gate'（登机口）、'departs at'（起飞于）、指路表达。"},
+  speaking:"用英语规划一次短途旅行：想去的目的地（destination）、怎么预订（book）、带什么行李（luggage），写 4 句左右。"},
+
+  {vocab:[
+    ["hotel","/hoʊˈtel/","n.","酒店","We found a cheap hotel near the station.","我们在车站附近找了家便宜的酒店。"],
+    ["reserve","/rɪˈzɜːrv/","v.","预订","I'd like to reserve a room for two nights.","我想订一间住两晚的房间。"],
+    ["check-in","/ˈtʃek ɪn/","n.","入住；办理入住","Check-in time is after 2 p.m.","入住时间是下午 2 点后。"],
+    ["check-out","/ˈtʃek aʊt/","n.","退房","Check-out is before noon.","退房时间是中午前。"],
+    ["room","/ruːm/","n.","房间","My room has a nice view.","我的房间风景不错。"],
+    ["towel","/ˈtaʊəl/","n.","毛巾","Could I have another towel?","能再给我一条毛巾吗？"],
+    ["key","/kiː/","n.","钥匙；房卡","I lost my room key.","我把房卡弄丢了。"],
+    ["front desk","/frʌnt desk/","n.","前台","Please ask the front desk for help.","请向前台求助。"]
+  ],reading:{title:"Checking In Smoothly",body:"When you arrive at a hotel, go to the front desk to check in. Show your ID and confirmation, and they will give you the room key. If the room is not ready, you can leave your luggage there. Remember the check-out time so you won't be in a hurry on the last day.",
+  zh:"到达酒店后，去前台办理入住。出示证件和预订确认，前台会给你房卡。如果房间还没准备好，可以先把行李寄存在那里。记住退房时间，最后一天就不会手忙脚乱。",
+  q:"What should you show at the front desk when checking in?",a:"Your ID and booking confirmation."},
+  listening:{title:"At the Front Desk",lines:[
+    {sp:"A",en:"Hi, I'd like to check in.",zh:"你好，我想办理入住。"},
+    {sp:"B",en:"Sure, may I have your name, please?",zh:"好的，请问您的姓名？"},
+    {sp:"A",en:"Huang. I reserved a room for two nights.",zh:"黄，我订了两晚的房间。"},
+    {sp:"B",en:"Yes, here is your key, room 608.",zh:"找到了，这是您的房卡，608 房。"},
+    {sp:"A",en:"What time is check-out?",zh:"几点退房？"},
+    {sp:"B",en:"Before noon, enjoy your stay.",zh:"中午前，祝您住得愉快。"}],
+  tip:"酒店跟读：'check in'、'here is your key'、'enjoy your stay' 是高频用语。"},
+  speaking:"用英语向前台要一条毛巾（towel）和延长退房（check-out）时间，写 3–4 句。"},
+
+  {vocab:[
+    ["menu","/ˈmenjuː/","n.","菜单","May I see the menu, please?","请给我看看菜单好吗？"],
+    ["order","/ˈɔːrdər/","v./n.","点餐；订单","I'd like to order a coffee.","我想点一杯咖啡。"],
+    ["bill","/bɪl/","n.","账单","Could we have the bill?","能给我们账单吗？"],
+    ["delicious","/dɪˈlɪʃəs/","adj.","美味的","The soup is delicious.","这汤很好喝。"],
+    ["spicy","/ˈspaɪsi/","adj.","辣的","Is this dish spicy?","这道菜辣吗？"],
+    ["vegetarian","/ˌvedʒəˈteriən/","adj./n.","素食的；素食者","Do you have vegetarian options?","你们有素食选择吗？"],
+    ["recommend","/ˌrekəˈmend/","v.","推荐","What do you recommend?","你推荐什么？"],
+    ["tip","/tɪp/","n.","小费","We left a tip for the waiter.","我们给服务员留了小费。"]
+  ],reading:{title:"Ordering Food Abroad",body:"In many countries, you look at the menu first, then tell the waiter what you'd like to order. If you don't eat certain things, say so—for example, 'no spicy' or 'vegetarian'. When you finish, ask for the bill. In some places a tip is included, in others you leave it on the table.",
+  zh:"在很多国家，你先看看菜单，再告诉服务员想点什么。如果你不吃某些东西，要说明——比如『不要辣』或『素食』。吃完后买单。有些地方小费已包含，有些则要留在桌上。",
+  q:"What should you tell the waiter if you avoid certain foods?",a:"Say 'no spicy' or 'vegetarian' or mention the food you avoid."},
+  listening:{title:"At a Restaurant",lines:[
+    {sp:"A",en:"Are you ready to order?",zh:"您准备好点餐了吗？"},
+    {sp:"B",en:"Yes, I'll have the beef noodles.",zh:"是的，我要牛肉面。"},
+    {sp:"A",en:"Would you like it spicy?",zh:"要辣的吗？"},
+    {sp:"B",en:"No, not too spicy, please.",zh:"不用，不要太辣。"},
+    {sp:"A",en:"Anything to drink?",zh:"喝点什么？"},
+    {sp:"B",en:"Just water, thanks.",zh:"白水就好，谢谢。"}],
+  tip:"点餐跟读：'Are you ready to order'、'I'll have...'、'not too spicy' 很实用。"},
+  speaking:"用英语在点餐时说明你的忌口（例如不吃辣 spicy / 要素食 vegetarian），并推荐（recommend）一道菜，写 3–4 句。"},
+
+  {vocab:[
+    ["shop","/ʃɑːp/","n./v.","商店；购物","Let's go shopping this weekend.","周末我们去逛街吧。"],
+    ["price","/praɪs/","n.","价格","What's the price of this shirt?","这件衬衫多少钱？"],
+    ["discount","/ˈdɪskaʊnt/","n.","折扣","Is there a discount today?","今天有折扣吗？"],
+    ["size","/saɪz/","n.","尺码","What size do you wear?","你穿什么尺码？"],
+    ["fitting room","/ˈfɪtɪŋ ruːm/","n.","试衣间","Where is the fitting room?","试衣间在哪？"],
+    ["cash","/kæʃ/","n.","现金","Do you accept cash?","你们收现金吗？"],
+    ["card","/kɑːrd/","n.","银行卡","I'll pay by card.","我用卡付。"],
+    ["receipt","/rɪˈsiːt/","n.","收据","Can I have a receipt?","能给我张收据吗？"]
+  ],reading:{title:"Smart Shopping",body:"Before you buy, compare the price in different shops. Ask if there is a discount, especially during sales. Check the size carefully and try it on in the fitting room. Keep the receipt so you can return or exchange the item if needed.",
+  zh:"买之前，先比较不同店的价格。问问有没有折扣，尤其是大促期间。仔细看尺码，在试衣间试穿。保留收据，以便需要时能退换。",
+  q:"Why is it important to keep the receipt?",a:"So you can return or exchange the item if needed."},
+  listening:{title:"In a Clothing Store",lines:[
+    {sp:"A",en:"Can I help you?",zh:"需要帮忙吗？"},
+    {sp:"B",en:"Yes, where is the fitting room?",zh:"是的，试衣间在哪？"},
+    {sp:"A",en:"It's behind you, on the left.",zh:"在你身后左边。"},
+    {sp:"B",en:"Thanks. Do you have this in size M?",zh:"谢谢。这款有 M 码吗？"},
+    {sp:"A",en:"Let me check... yes, here you are.",zh:"我查一下……有的，给您。"}],
+  tip:"购物跟读：'Can I help you'、'where is the fitting room'、'do you have this in size M' 是高频句。"},
+  speaking:"用英语买一件衣服：问尺码（size）、试穿（fitting room）、用卡付（card）并要收据（receipt），写 4 句左右。"},
+
+  {vocab:[
+    ["bus","/bʌs/","n.","公交车","The bus comes every ten minutes.","公交车每十分钟一班。"],
+    ["subway","/ˈsʌbweɪ/","n.","地铁","I take the subway to work.","我坐地铁上班。"],
+    ["station","/ˈsteɪʃn/","n.","车站","The train station is nearby.","火车站就在附近。"],
+    ["direction","/dəˈrekʃn/","n.","方向；指示","Excuse me, which direction is north?","请问北边是哪个方向？"],
+    ["turn","/tɜːrn/","v.","转弯","Turn right at the corner.","在拐角处右转。"],
+    ["straight","/streɪt/","adv.","直走","Go straight ahead.","一直往前走。"],
+    ["near","/nɪr/","adj./prep.","近的；在附近","Is the bank near here?","银行离这近吗？"],
+    ["far","/fɑːr/","adj./adv.","远的","How far is the museum?","博物馆有多远？"]
+  ],reading:{title:"Getting Around a New City",body:"When you visit a new city, public transport like the bus or subway is cheap and easy. To find a place, ask locals for directions: 'How do I get to the station?' They may say 'go straight, then turn left.' A map app helps too, but knowing simple words like near and far makes asking easier.",
+  zh:"去陌生城市，公交或地铁这类公共交通便宜又方便。找地方时，可以问当地人：『车站怎么走？』他们可能说『直走，然后左转』。地图 App 也有用，但懂 near、far 这类简单词，问路会更轻松。",
+  q:"What simple words does the passage say help when asking for directions?",a:"Words like 'near' and 'far', plus 'go straight' and 'turn'."},
+  listening:{title:"Asking for Directions",lines:[
+    {sp:"A",en:"Excuse me, how do I get to the subway station?",zh:"打扰一下，地铁站怎么走？"},
+    {sp:"B",en:"Go straight and turn left at the bank.",zh:"直走，在银行那里左转。"},
+    {sp:"A",en:"Is it far?",zh:"远吗？"},
+    {sp:"B",en:"No, just five minutes' walk.",zh:"不远，走路五分钟。"},
+    {sp:"A",en:"Thank you so much!",zh:"太感谢了！"},
+    {sp:"B",en:"You're welcome.",zh:"不客气。"}],
+  tip:"问路跟读：'how do I get to...'、'go straight'、'turn left at...' 是必备句。"},
+  speaking:"用英语向路人问去火车站（station）的路：说『直走、在银行左转』，并问远不远（far），写 3–4 句。"},
+
+  {vocab:[
+    ["meet","/miːt/","v.","遇见；认识","Nice to meet you.","很高兴认识你。"],
+    ["introduce","/ˌɪntrəˈdjuːs/","v.","介绍","Let me introduce myself.","让我自我介绍一下。"],
+    ["hobby","/ˈhɑːbi/","n.","爱好","What's your hobby?","你的爱好是什么？"],
+    ["weekend","/ˈwiːkend/","n.","周末","What do you do on weekends?","你周末做什么？"],
+    ["friend","/frend/","n.","朋友","She is my good friend.","她是我的好朋友。"],
+    ["invite","/ɪnˈvaɪt/","v.","邀请","I'd like to invite you to dinner.","我想邀请你吃晚饭。"],
+    ["chat","/tʃæt/","v./n.","聊天","We chatted for an hour.","我们聊了一个小时。"],
+    ["neighbor","/ˈneɪbər/","n.","邻居","Our new neighbor is friendly.","我们的新邻居很友善。"]
+  ],reading:{title:"Small Talk Makes Friends",body:"In daily life, a little small talk helps you meet people and make friends. You can introduce yourself, ask about hobbies, or talk about the weekend. Simple questions like 'What do you do?' or 'Nice to meet you' open the door to a real chat. Being friendly often leads to an invitation.",
+  zh:"日常生活中，一点闲聊就能帮你认识人、交朋友。你可以自我介绍、问问爱好，或者聊聊周末。像『你是做什么的？』『很高兴认识你』这样的简单问题，能打开真正的交谈。友善往往带来一次邀请。",
+  q:"According to the text, what can simple small talk lead to?",a:"It can help you meet people, make friends, and lead to an invitation."},
+  listening:{title:"Meeting a Neighbor",lines:[
+    {sp:"A",en:"Hi, I'm your new neighbor.",zh:"嗨，我是你的新邻居。"},
+    {sp:"B",en:"Oh, nice to meet you! I'm Huang.",zh:"哦，很高兴认识你！我姓黄。"},
+    {sp:"A",en:"Welcome! What do you do?",zh:"欢迎！你是做什么的？"},
+    {sp:"B",en:"I'm studying for an exam.",zh:"我在备考。"},
+    {sp:"A",en:"Cool. We should chat sometime.",zh:"酷，有空聊聊。"},
+    {sp:"B",en:"Sure, invite me anytime.",zh:"好啊，随时叫我就行。"}],
+  tip:"社交跟读：'nice to meet you'、'what do you do'、'we should chat sometime' 很自然。"},
+  speaking:"用英语做一次自我介绍（introduce）：说出你的名字、爱好（hobby）和周末（weekend）常做的事，写 3–4 句。"},
+
+  {vocab:[
+    ["weather","/ˈweðər/","n.","天气","The weather is nice today.","今天天气不错。"],
+    ["sunny","/ˈsʌni/","adj.","晴朗的","It's sunny and warm.","天气晴朗暖和。"],
+    ["rain","/reɪn/","n./v.","雨；下雨","It may rain this afternoon.","今天下午可能下雨。"],
+    ["windy","/ˈwɪndi/","adj.","有风的","It's cold and windy.","又冷又有风。"],
+    ["temperature","/ˈtemprətʃər/","n.","温度","The temperature is 25 degrees.","气温 25 度。"],
+    ["season","/ˈsiːzn/","n.","季节","Autumn is my favorite season.","秋天是我最喜欢的季节。"],
+    ["hot","/hɑːt/","adj.","热的","It's too hot in summer.","夏天太热了。"],
+    ["cold","/koʊld/","adj.","冷的","I feel a bit cold.","我觉得有点冷。"]
+  ],reading:{title:"Talking About the Weather",body:"Weather is a safe and common topic everywhere. People say 'It's sunny today' or 'It may rain later.' Knowing seasons helps you plan: summer is hot, winter is cold, and autumn is often the most comfortable. Talking about weather is an easy way to start a chat with anyone.",
+  zh:"天气在任何地方都是安全又常见的话题。人们会说『今天晴天』或『待会可能下雨』。了解季节帮你做计划：夏天热，冬天冷，秋天往往最舒服。聊天气是和任何人开启交谈的轻松方式。",
+  q:"Why is weather a good topic to start a chat?",a:"Because it is safe, common, and easy for anyone to talk about."},
+  listening:{title:"Talking About the Weekend Weather",lines:[
+    {sp:"A",en:"What's the weather like on Saturday?",zh:"周六天气怎么样？"},
+    {sp:"B",en:"It's sunny but a little windy.",zh:"晴天，但有点风。"},
+    {sp:"A",en:"Good, we can go hiking.",zh:"好啊，我们去徒步。"},
+    {sp:"B",en:"What about Sunday?",zh:"那周日呢？"},
+    {sp:"A",en:"Sunday may rain, so let's go Saturday.",zh:"周日可能下雨，所以我们周六去吧。"}],
+  tip:"天气跟读：'what's the weather like'、'it's sunny but windy'、'may rain' 很常用。"},
+  speaking:"用英语描述你喜欢的季节（season）和那里的天气（weather），比如夏天热（hot）还是秋天舒服，写 3–4 句。"},
+
+  {vocab:[
+    ["sick","/sɪk/","adj.","生病的","I feel sick today.","我今天觉得不舒服。"],
+    ["symptom","/ˈsɪmptəm/","n.","症状","What are your symptoms?","你有什么症状？"],
+    ["fever","/ˈfiːvər/","n.","发烧","He has a high fever.","他发高烧。"],
+    ["medicine","/ˈmedɪsn/","n.","药","Take the medicine after meals.","饭后吃药。"],
+    ["hospital","/ˈhɑːspɪtl/","n.","医院","We went to the hospital.","我们去了医院。"],
+    ["appointment","/əˈpɔɪntmənt/","n.","预约","I made a doctor's appointment.","我预约了医生。"],
+    ["pain","/peɪn/","n.","疼痛","I have a pain in my head.","我头疼。"],
+    ["rest","/rest/","n./v.","休息","You should rest more.","你应该多休息。"]
+  ],reading:{title:"Seeing a Doctor",body:"When you feel sick, it's best to see a doctor. Call to make an appointment first. At the clinic, tell the doctor your symptoms, such as fever or pain. The doctor may give you medicine and advice to rest. Following the advice helps you get better soon.",
+  zh:"觉得不舒服时，最好去看医生。先打电话预约。在诊所里，告诉医生你的症状，比如发烧或疼痛。医生可能会开药，并建议多休息。听从建议能让你快点好起来。",
+  q:"What should you tell the doctor at the clinic?",a:"Your symptoms, such as fever or pain."},
+  listening:{title:"At the Clinic",lines:[
+    {sp:"A",en:"What seems to be the problem?",zh:"您哪里不舒服？"},
+    {sp:"B",en:"I have a headache and a fever.",zh:"我头疼还发烧。"},
+    {sp:"A",en:"How long have you felt this way?",zh:"这种感觉多久了？"},
+    {sp:"B",en:"Since last night.",zh:"从昨晚开始。"},
+    {sp:"A",en:"Take this medicine and get some rest.",zh:"吃这个药，多休息。"}],
+  tip:"就医跟读：'what seems to be the problem'、'I have a headache'、'get some rest' 是实用句。"},
+  speaking:"用英语向医生描述你不舒服：说有发烧（fever）和疼痛（pain），并答应多休息（rest），写 3–4 句。"},
+
+  {vocab:[
+    ["bank","/bæŋk/","n.","银行","I need to go to the bank.","我得去趟银行。"],
+    ["withdraw","/wɪðˈdrɔː/","v.","取款","I want to withdraw some cash.","我想取点现金。"],
+    ["exchange","/ɪksˈtʃeɪndʒ/","v.","兑换","Can I exchange euros here?","这里能换欧元吗？"],
+    ["ATM","/ˌeɪ tiː ˈem/","n.","自动取款机","The ATM is outside.","取款机在外面。"],
+    ["account","/əˈkaʊnt/","n.","账户","I opened a new account.","我开了一个新账户。"],
+    ["password","/ˈpæswɜːrd/","n.","密码","Never tell others your password.","千万别把密码告诉别人。"],
+    ["charge","/tʃɑːrdʒ/","v./n.","收费","They charge a small fee.","他们收一点手续费。"],
+    ["fee","/fiː/","n.","费用","There is no service fee.","没有服务费。"]
+  ],reading:{title:"Money Matters When Traveling",body:"When you travel abroad, you may need to exchange money or withdraw cash from an ATM. Bring your card and remember your password. Some banks charge a fee for foreign use, so ask before you go. Keep your receipt and check your account after, to stay safe.",
+  zh:"出国旅行时，你可能需要换钱，或从取款机取现金。带上银行卡，记住密码。有些银行对境外使用收手续费，出发前先问清楚。保留收据，之后查一下账户，保障安全。",
+  q:"What should you remember and check when using a bank abroad?",a:"Remember your password, keep the receipt, and check your account afterward."},
+  listening:{title:"At the Bank",lines:[
+    {sp:"A",en:"How can I help you?",zh:"有什么可以帮您？"},
+    {sp:"B",en:"I'd like to exchange 200 dollars.",zh:"我想换 200 美元。"},
+    {sp:"A",en:"Sure, do you have your passport?",zh:"好的，带护照了吗？"},
+    {sp:"B",en:"Yes, here it is.",zh:"带了，给您。"},
+    {sp:"A",en:"Please sign here, and keep this receipt.",zh:"请在这里签字，留好这张收据。"}],
+  tip:"银行跟读：'I'd like to exchange...'、'do you have your passport'、'keep this receipt' 很地道。"},
+  speaking:"用英语在银行换钱（exchange）并取现金（withdraw），问有没有手续费（fee），写 3–4 句。"},
+
+  {vocab:[
+    ["call","/kɔːl/","v./n.","打电话；通话","I'll call you later.","我晚点打给你。"],
+    ["message","/ˈmesɪdʒ/","n.","短信；消息","I got your message.","我收到你的消息了。"],
+    ["signal","/ˈsɪɡnəl/","n.","信号","The signal is weak here.","这里信号弱。"],
+    ["Wi-Fi","/ˈwaɪ faɪ/","n.","无线网络","What's the Wi-Fi password?","Wi-Fi 密码是多少？"],
+    ["password","/ˈpæswɜːrd/","n.","密码","Type your password to log in.","输入密码登录。"],
+    ["app","/æp/","n.","应用程序","This app is very useful.","这个应用很好用。"],
+    ["battery","/ˈbætəri/","n.","电池","My phone battery is low.","我手机快没电了。"],
+    ["charge","/tʃɑːrdʒ/","v.","充电","Can I charge my phone here?","我可以在这充电吗？"]
+  ],reading:{title:"Staying Connected",body:"Phones keep us connected through calls and messages. When the signal is weak, you may not send a message. Free Wi-Fi at cafes helps you save data. Remember your password, and watch your battery—carry a charger so you can charge anywhere. A good app makes travel and study easier.",
+  zh:"手机通过通话和短信让我们保持联系。信号弱时，消息可能发不出去。咖啡馆的免费 Wi-Fi 能帮你省流量。记住密码，留意电量——带个充电器，随时随地能充电。好用的 App 让旅行和学习都更轻松。",
+  q:"What does the passage suggest bringing to avoid running out of battery?",a:"Carry a charger so you can charge your phone anywhere."},
+  listening:{title:"Borrowing a Charger",lines:[
+    {sp:"A",en:"My phone is dying. Can I charge it here?",zh:"我手机快没电了，能在这充吗？"},
+    {sp:"B",en:"Sure, the socket is behind you.",zh:"当然，插座在你身后。"},
+    {sp:"A",en:"Do you have a cable?",zh:"你有数据线吗？"},
+    {sp:"B",en:"Yes, here—what's the Wi-Fi password?",zh:"有，给——你家 Wi-Fi 密码多少？"},
+    {sp:"A",en:"It's 'travel2026'.",zh:"是 'travel2026'。"}],
+  tip:"通讯跟读：'my phone is dying'、'can I charge it'、'what's the Wi-Fi password' 超实用。"},
+  speaking:"用英语向朋友借充电器（charge）并问 Wi-Fi 密码（password），写 3–4 句。"}
+];
+
+/* ---------- 经济师章节 ---------- */
+const EC_CHAPTERS = [
+  {subj:"基础",name:"经济学基础（需求供给、弹性、消费者行为、市场结构）"},
+  {subj:"基础",name:"财政（财政职能、税收、国债、预算管理）"},
+  {subj:"基础",name:"货币与金融（货币供求、货币政策、商业银行、金融市场）"},
+  {subj:"基础",name:"统计（描述统计、抽样调查、回归分析）"},
+  {subj:"基础",name:"会计（会计循环、财务报表、财务分析）"},
+  {subj:"基础",name:"法律（合同法、公司法、劳动合同法、消费者权益）"},
+  {subj:"人力",name:"组织行为学·组织激励（需要层次/双因素/ERG/公平/期望理论）"},
+  {subj:"人力",name:"组织行为学·领导行为（特质/交易型与变革型/路径-目标/权变）"},
+  {subj:"人力",name:"组织行为学·组织设计与组织文化（结构、文化、变革）"},
+  {subj:"人力",name:"人力资源管理·战略HRM与 HR 三支柱"},
+  {subj:"人力",name:"人力资源管理·人力资源规划（需求/供给预测）"},
+  {subj:"人力",name:"人力资源管理·人员甄选（信度效度、面试、评价中心）"},
+  {subj:"人力",name:"人力资源管理·绩效管理（KPI/BSC/目标管理/考核方法）"},
+  {subj:"人力",name:"人力资源管理·薪酬管理（薪酬体系、宽带薪酬、股权激励）"},
+  {subj:"人力",name:"人力资源管理·培训与开发（方法、柯氏评估模型）"},
+  {subj:"人力",name:"人力资源管理·劳动关系（劳动关系、员工参与、纪律处分）"},
+  {subj:"人力",name:"劳动力市场（劳动力供给/需求、工资、人力资本投资）"},
+  {subj:"人力",name:"人力资源与社会保险政策（劳动合同、社保、劳动争议、法律责任）"}
+];
+
+/* ---------- 题库 ---------- */
+const QUIZ = [
+  // 经济基础
+  {subj:"基础",chap:"经济学基础",q:"某商品需求价格弹性系数 Ed=1.5，若价格上升 10%，需求量将（ ）。",
+   opt:["上升 15%","下降 15%","上升 10%","下降 10%"],ans:1,
+   ex:"需求富有弹性（Ed>1）时，价格与需求量反向变动，需求量变动率=−Ed×价格变动率=−1.5×10%=−15%，即下降 15%。"},
+  {subj:"基础",chap:"经济学基础",q:"根据科斯定理，只要（ ）明确且交易成本为零或很小，市场均衡就是有效率的。",
+   opt:["产权","债权","股权","物权"],ans:0,
+   ex:"科斯定理核心：产权明确 + 交易成本极低时，无论最初归谁，谈判都能达到资源最优配置。"},
+  {subj:"基础",chap:"财政",q:"下列哪项属于政府购买性支出？",
+   opt:["社会保障支出","国债利息","国防支出","对困难群体补贴"],ans:2,
+   ex:"购买性支出是政府直接购买商品/服务（如国防、行政、公共投资）；社会保障、补贴、利息属转移性支出。"},
+  {subj:"基础",chap:"货币与金融",q:"中央银行一般性货币政策工具不包括（ ）。",
+   opt:["法定存款准备金率","再贴现","公开市场操作","窗口指导"],ans:3,
+   ex:"三大一般性工具：存款准备金率、再贴现率、公开市场业务。窗口指导属选择性/补充性工具。"},
+  {subj:"基础",chap:"统计",q:"下列属于集中趋势度量的是（ ）。",
+   opt:["方差","标准差","中位数","离散系数"],ans:2,
+   ex:"集中趋势：均值、中位数、众数。方差、标准差、离散系数衡量离散程度。"},
+  {subj:"基础",chap:"会计",q:"资产负债表反映企业在某一特定日期的（ ）。",
+   opt:["经营成果","财务状况","现金流动","所有者权益变动"],ans:1,
+   ex:"资产负债表→财务状况（资产=负债+所有者权益）；利润表→经营成果；现金流量表→现金流动。"},
+  {subj:"基础",chap:"法律",q:"《劳动合同法》规定，劳动者在试用期内解除劳动合同，应提前（ ）通知用人单位。",
+   opt:["3 日","15 日","30 日","无需通知"],ans:0,
+   ex:"试用期解除：劳动者提前 3 日通知；转正后提前 30 日书面通知。"},
+  {subj:"基础",chap:"经济学基础",q:"边际效用递减规律是指（ ）。",
+   opt:["总效用一直增加","随消费量增加，每单位新增效用递减","价格越高效用越大","收入越高效用越小"],ans:1,
+   ex:"边际效用递减：在其他条件不变时，随着某种商品消费量增加，消费者从每追加一单位中得到的效用增量递减。"},
+  {subj:"基础",chap:"财政",q:"扩张性财政政策通常包括（ ）。",
+   opt:["减少政府支出","增加税收","增加政府支出、减少税收","提高存款准备金率"],ans:2,
+   ex:"扩张性（积极）财政：增支+减税以刺激总需求；提高准备金率属紧缩性货币政策。"},
+  {subj:"基础",chap:"统计",q:"相关系数的取值范围是（ ）。",
+   opt:["[0,1]","[-1,1]","(-∞,+∞)","[0,+∞)"],ans:1,
+   ex:"Pearson 相关系数 r∈[−1,1]，1 完全正线性相关，−1 完全负线性相关，0 无线性相关。"},
+
+  // 人力资源管理
+  {subj:"人力",chap:"组织激励",q:"马斯洛需要层次理论中，位于最高层的是（ ）。",
+   opt:["安全需要","归属与爱的需要","自我实现需要","尊重需要"],ans:2,
+   ex:"五层次由低到高：生理→安全→归属与爱→尊重→自我实现。自我实现是最高层。"},
+  {subj:"人力",chap:"组织激励",q:"赫茨伯格双因素理论中，导致员工不满意的因素主要是（ ）。",
+   opt:["成就","认可","公司政策与管理","责任感"],ans:2,
+   ex:"保健因素（缺失→不满意）：公司政策、监督、工资、工作条件等；激励因素（具备→满意）：成就、认可、责任、成长。"},
+  {subj:"人力",chap:"组织激励",q:"期望理论公式 M=V×E 中，E 表示（ ）。",
+   opt:["效价","期望值","工具性","动机"],ans:1,
+   ex:"弗鲁姆期望理论：动机 M = 效价 V（对结果看重度）× 期望值 E（努力能达绩效的信念）。工具性常作为第三因子 M=V×E×I。"},
+  {subj:"人力",chap:"组织激励",q:"ERG 理论将需要分为三类，其中 R 指的是（ ）。",
+   opt:["生存 Existence","关系 Relatedness","成长 Growth","尊重 Respect"],ans:1,
+   ex:"ERG：Existence 生存、Relatedness 关系、Growth 成长。与马斯洛不同，ERG 允许‘受挫-回归’。"},
+  {subj:"人力",chap:"领导行为",q:"变革型领导的核心是（ ）。",
+   opt:["关注奖惩交换","激励下属超越自我利益、实现变革","强调程序合规","重视任务完成"],ans:1,
+   ex:"交易型领导靠奖惩交换；变革型领导通过理想化影响、感召、智力激发、个性化关怀，激励下属追求更高目标。"},
+  {subj:"人力",chap:"领导行为",q:"路径-目标理论指出，领导者的任务是（ ）。",
+   opt:["替下属做决定","帮助下属扫清实现目标路径上的障碍","减少与下属沟通","维持现状"],ans:1,
+   ex:"路径-目标理论（豪斯）：领导应澄清路径、扫清障碍、提供支援，使下属目标与组织目标一致。"},
+  {subj:"人力",chap:"组织设计与组织文化",q:"下列属于有机式组织结构特点的是（ ）。",
+   opt:["高度集权"," rigid 规章制度","灵活、分权、横向沟通","严格的等级链"],ans:2,
+   ex:"有机式（灵活型）结构：分权、低正规化、横向沟通、适应变化；机械式才强调集权、正规化、等级。"},
+  {subj:"人力",chap:"战略HRM",q:"HR 三支柱模型中，HRBP 指的是（ ）。",
+   opt:["人力资源共享服务中心","人力资源业务伙伴","人力资源专家中心","行政人事"],ans:1,
+   ex:"三支柱：COE（专家中心，定政策）、HRBP（业务伙伴，贴业务）、SSC（共享服务中心，做事务）。"},
+  {subj:"人力",chap:"人力资源规划",q:"人力资源需求预测的定性方法不包括（ ）。",
+   opt:["经验判断法","德尔菲法","比率分析法","描述法"],ans:2,
+   ex:"定性：经验判断、德尔菲（专家）、描述法。比率分析、趋势分析、回归分析属定量方法。"},
+  {subj:"人力",chap:"人员甄选",q:"衡量测验结果一致性、稳定性的指标是（ ）。",
+   opt:["信度","效度","难度","区分度"],ans:0,
+   ex:"信度=可靠性/一致性（重测、复本、内部一致）；效度=测验是否测到了想要测的东西（更准确）。"},
+  {subj:"人力",chap:"人员甄选",q:"评价中心法最典型的技术是（ ）。",
+   opt:["简历筛选","笔试","无领导小组讨论","背景调查"],ans:2,
+   ex:"评价中心常用情景模拟：无领导小组讨论、公文筐、角色扮演、管理游戏等，预测管理潜能效度高。"},
+  {subj:"人力",chap:"绩效管理",q:"平衡计分卡（BSC）的四个维度不包括（ ）。",
+   opt:["财务","客户","内部流程","员工满意度"],ans:3,
+   ex:"BSC 四维度：财务、客户、内部流程、学习与成长。员工满意度虽重要，但不是 BSC 四大维度之一。"},
+  {subj:"人力",chap:"绩效管理",q:"目标管理（MBO）的特征是（ ）。",
+   opt:["自上而下强制下达","上下级共同制定目标、自我控制","只考核结果不关注过程","由 HR 独自决定"],ans:1,
+   ex:"德鲁克目标管理：上下级协商设定目标，强调自我控制与成果导向，而非自上而下压任务。"},
+  {subj:"人力",chap:"薪酬管理",q:"宽带薪酬的主要特点是（ ）。",
+   opt:["等级多、级差小","将多个薪酬等级合并为少数宽幅区间","仅按工龄定薪","取消绩效工资"],ans:1,
+   ex:"宽带薪酬：减少等级数量、拉宽每级范围，支持扁平组织、跨职能流动与能力导向付薪。"},
+  {subj:"人力",chap:"薪酬管理",q:"下列长期激励工具中，通常面向核心人才的是（ ）。",
+   opt:["计时工资","股票期权","加班费","交通补贴"],ans:1,
+   ex:"股权激励（股票期权、限制性股票等）是绑定核心人才的长期激励；其余多为短期/固定报酬。"},
+  {subj:"人力",chap:"培训与开发",q:"柯氏（Kirkpatrick）评估模型的最高层级是（ ）。",
+   opt:["反应层","学习层","行为层","结果层"],ans:3,
+   ex:"四级：反应（满意）→学习（知识技能）→行为（工作应用）→结果（业务结果，如产量/利润）。"},
+  {subj:"人力",chap:"劳动关系",q:"根据《劳动法》，标准工时制度下每日工作时间不超过（ ）小时。",
+   opt:["6","8","10","12"],ans:1,
+   ex:"国家实行劳动者每日工作不超过 8 小时、平均每周不超过 44 小时（现多按 40 小时）的工时制度。"},
+  {subj:"人力",chap:"劳动力市场",q:"劳动力供给曲线的形状通常是（ ）。",
+   opt:["始终向右上方倾斜","向后弯曲","水平直线","垂直直线"],ans:1,
+   ex:"个人劳动力供给曲线因收入效应与替代效应博弈呈‘向后弯曲’：工资低时替代效应主导（多供给），工资高后收入效应主导（少供给）。"},
+  {subj:"人力",chap:"劳动力市场",q:"人力资本投资理论的开创者是（ ）。",
+   opt:["舒尔茨","马斯洛","泰勒","法约尔"],ans:0,
+   ex:"西奥多·舒尔茨（T.W. Schultz）是人力资本理论奠基人，强调教育、培训等是对人的资本投资。"},
+  {subj:"人力",chap:"人力资源与社会保险政策",q:"我国基本养老保险中，由用人单位和职工共同缴纳的是（ ）。",
+   opt:["工伤保险","生育保险","失业保险","全部由单位缴的均不选，此题指‘共同缴纳’的险种","基本医疗保险"],ans:4,
+   ex:"养老、医疗、失业保险由单位+个人共缴；工伤、生育保险由单位缴纳、个人不缴。题中‘共同缴纳’对应基本医疗保险（亦含养老、失业）。"},
+  {subj:"人力",chap:"人力资源与社会保险政策",q:"劳动争议申请仲裁的时效期间一般为（ ）。",
+   opt:["30 日","60 日","1 年","2 年"],ans:2,
+   ex:"《劳动争议调解仲裁法》：劳动争议申请仲裁时效为 1 年，从当事人知道或应知权利受侵害之日起算。"},
+  {subj:"人力",chap:"组织激励",q:"亚当斯公平理论关注的核心是（ ）。",
+   opt:["绝对报酬高低","投入产出比与他人比较的公平感","个人兴趣","工作地点"],ans:1,
+   ex:"公平理论（Adams）：员工通过比较自己‘产出/投入’与他人之比来判断是否公平，不公平感影响动机。"},
+  {subj:"人力",chap:"绩效管理",q:"下列绩效考核方法中，属于相对评价（强制排序）的是（ ）。",
+   opt:["关键事件法","排序法/强制分布法","目标管理法","行为锚定等级法"],ans:1,
+   ex:"排序法、强制分布法将员工相互比较/强制分档，属相对评价；关键事件、BARS 属绝对标准评价。"}
+];
+
+/* ================= 英语语音朗读(TTS) ================= */
+function speakEn(text,rate){
+  if(!('speechSynthesis' in window)){ alert('当前浏览器不支持语音朗读，请用 Chrome / Edge / Safari'); return; }
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='en-US'; u.rate=rate||0.85;
+    const vs=speechSynthesis.getVoices();
+    const v=vs.find(x=>/en[-_]US/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));
+    if(v) u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){ alert('语音朗读暂不可用：'+e.message); }
+}
+function stopSpeak(){ if('speechSynthesis' in window) speechSynthesis.cancel(); }
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-s]'); if(!b) return;
+  const lesson=EN_LESSONS[dayOfYear()%EN_LESSONS.length];
+  const rate=parseFloat(document.getElementById('ttsRate')?.value||'0.85');
+  const s=b.dataset.s, i=b.dataset.i;
+  if(s==='listening') speakEn(lesson.listening.lines.map(l=>l.en).join(' '), rate);
+  else if(s==='line') speakEn(lesson.listening.lines[+b.dataset.li].en, rate);
+  else if(s==='reading') speakEn(lesson.reading.body, rate);
+  else if(s==='speaking') speakEn(lesson.speaking, rate);
+  else if(s==='vocab'){ const x=lesson.vocab[+i]; speakEn(x[0]+'. '+x[4], rate); }
+});
+document.getElementById('ttsStop')?.addEventListener('click',stopSpeak);
+document.getElementById('ttsRate')?.addEventListener('input',e=>{ const el=document.getElementById('ttsRateVal'); if(el) el.textContent=(+e.target.value).toFixed(2); });
+document.getElementById('zhToggle')?.addEventListener('change',e=>{ document.getElementById('panel-en')?.classList.toggle('hideZh', !e.target.checked); });
+
+/* ================= 英语渲染 ================= */
+function renderEn(){
+  const t = EN.target||30;
+  $('#enTarget').value = t;
+  const lesson = EN_LESSONS[dayOfYear()%EN_LESSONS.length];
+  $('#enLessonNo').textContent = 'Lesson '+(dayOfYear()%EN_LESSONS.length+1);
+
+  let v='<tr><th>单词</th><th>释义</th><th>例句 / 翻译</th><th>听</th></tr>';
+  lesson.vocab.forEach((x,idx)=>{ v+=`<tr><td><span class="w">${x[0]}</span><br><span class="ph">${x[1]}</span><br><span class="pill blue">${x[2]}</span></td><td>${x[3]}</td><td style="color:var(--sub)">${x[4]}<div class="tr">${x[5]}</div></td><td><button class="speakBtn small" data-s="vocab" data-i="${idx}" title="朗读单词+例句">🔊</button></td></tr>`; });
+  $('#enVocab').innerHTML=v;
+
+  $('#enReading').innerHTML=`<h4>${lesson.reading.title}</h4><div>${lesson.reading.body}</div><div class="tr">${lesson.reading.zh}</div><div class="q"><b>理解小问：</b>${lesson.reading.q}<br><span style="color:var(--green)">参考答案：${lesson.reading.a}</span></div><div class="ttsRow"><button class="speakBtn" data-s="reading">🔊 朗读文章</button> <span class="hint">听一遍再读，练语感</span></div>`;
+  let lb=''; lesson.listening.lines.forEach((ln,i)=>{ lb+=`<div class="bubble ${ln.sp==='A'?'a':'b'}"><div class="sp">${ln.sp}</div><div class="en">${ln.en}</div><div class="tr">${ln.zh}</div><button class="speakBtn small" data-s="line" data-li="${i}">🔊</button></div>`; });
+  $('#enListening').innerHTML=`<h4>${lesson.listening.title}</h4><div class="listenWrap">${lb}</div><div class="q"><b>跟读提示：</b>${lesson.listening.tip}</div><div class="ttsRow"><button class="speakBtn" data-s="listening">🔊 朗读整段</button> <span class="hint">点单句可单独听</span></div>`;
+  $('#enSpeaking').innerHTML=`<div>${lesson.speaking}</div><div class="ttsRow"><button class="speakBtn" data-s="speaking">🔊 朗读题目</button> <span class="hint">不确定怎么读就听一遍</span></div>`;
+
+  const keys=['词汇','阅读','听力','口语输出'];
+  const done = EN.tasks[todayStr()]||{};
+  let h='';
+  keys.forEach(k=>{ h+=`<label class="task ${done[k]?'done':''}"><input type="checkbox" data-k="${k}" ${done[k]?'checked':''}><span class="body"><span class="t">${k}</span><span class="d">约 ${Math.round(t/4)} 分钟</span></span></label>`; });
+  $('#enTasks').innerHTML=h;
+  $$('#enTasks input').forEach(c=>c.addEventListener('change',e=>{
+    const k=e.target.dataset.k; EN.tasks[todayStr()]=EN.tasks[todayStr()]||{}; EN.tasks[todayStr()][k]=e.target.checked; commit(); renderEn(); updateStats();
+  }));
+
+  $('#enActual').value = EN.actual||0;
+  const log=EN.log[todayStr()];
+  $('#enLogNote').textContent = log? `今日已保存：${log.actual} 分钟，完成板块 ${log.doneCount}/${keys.length}`:'尚未保存今日记录';
+  buildTimer();
+}
+
+/* ---- 计时器 ---- */
+let timer={id:null,remain:0,running:false};
+function buildTimer(){
+  const t=EN.target||30;
+  if(!timer.running){ timer.remain=t*60; $('#enClock').textContent=fmt(timer.remain); }
+}
+function fmt(s){ const m=Math.floor(s/60),ss=s%60; return String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0'); }
+$('#enStart').addEventListener('click',()=>{
+  if(timer.running) return;
+  if(timer.remain<=0) timer.remain=(EN.target||30)*60;
+  timer.running=true; $('#enStart').disabled=true; $('#enPause').disabled=false;
+  timer.id=setInterval(()=>{ timer.remain--; $('#enClock').textContent=fmt(timer.remain);
+    if(timer.remain<=0){ clearInterval(timer.id); timer.running=false; $('#enStart').disabled=false; $('#enPause').disabled=true;
+      const mins=EN.target||30; $('#enActual').value=mins; EN.actual=mins; commit(); toast('⏰ 计时完成，已记录 '+mins+' 分钟'); updateStats(); }
+  },1000);
+});
+$('#enPause').addEventListener('click',()=>{ if(timer.running){clearInterval(timer.id);timer.running=false;$('#enStart').disabled=false;$('#enPause').disabled=true;} });
+$('#enReset').addEventListener('click',()=>{ clearInterval(timer.id); timer.running=false; timer.remain=(EN.target||30)*60; $('#enClock').textContent=fmt(timer.remain); $('#enStart').disabled=false; $('#enPause').disabled=true; });
+$('#enTarget').addEventListener('change',e=>{ EN.target=Math.max(5,parseInt(e.target.value)||30); timer.remain=EN.target*60; if(!timer.running)$('#enClock').textContent=fmt(timer.remain); commit(); renderEn(); });
+$('#enSave').addEventListener('click',()=>{
+  const actual=parseInt($('#enActual').value)||0; const done=EN.tasks[todayStr()]||{}; const dc=Object.values(done).filter(Boolean).length;
+  EN.actual=actual; EN.log[todayStr()]={actual,doneCount:dc}; commit();
+  $('#enLogNote').textContent=`今日已保存：${actual} 分钟，完成板块 ${dc}/4`; toast('✅ 今日英语记录已保存'); updateStats();
+});
+
+/* ================= 经济师渲染 ================= */
+function renderEc(){
+  $('#ecExamDate').value=EC.examDate;
+  updateCountdown();
+  let h='',done=0;
+  EC_CHAPTERS.forEach((c,i)=>{
+    const checked=!!EC.chapters[i];
+    if(checked)done++;
+    h+=`<label class="chapter"><input type="checkbox" data-i="${i}" ${checked?'checked':''}><span><span class="pill ${c.subj==='基础'?'blue':'purple'}">${c.subj}</span> ${c.name}</span><span class="tag">#${i+1}</span></label>`;
+  });
+  $('#ecChapters').innerHTML=h;
+  $$('#ecChapters input').forEach(c=>c.addEventListener('change',e=>{ const i=+e.target.dataset.i; EC.chapters[i]=e.target.checked; commit(); renderEc(); updateStats(); }));
+  const pct=Math.round(done/EC_CHAPTERS.length*100);
+  $('#ecChapStat').textContent=`已完成 ${done} / ${EC_CHAPTERS.length}`;
+  $('#ecChapPct').textContent=pct+'%'; $('#ecChapBar').style.width=pct+'%';
+
+  const next=EC_CHAPTERS.findIndex((c,i)=>!EC.chapters[i]);
+  $('#ecTodayPlan').innerHTML = next<0
+    ? '<span style="color:var(--green)">🎉 全部章节已完成！进入冲刺模考阶段，专注真题与错题复盘。</span>'
+    : `<b>建议今日学习：</b><br><span class="pill ${EC_CHAPTERS[next].subj==='基础'?'blue':'purple'}">${EC_CHAPTERS[next].subj}</span> ${EC_CHAPTERS[next].name}<br><span class="note">配套做本题库中对应章节 10 题，答错进错题本。</span>`;
+
+  const sel=$('#quizChapter'); const cur=sel.value;
+  let o='<option value="all">全部章节</option>';
+  [...new Set(QUIZ.map(q=>q.chap))].forEach(ch=>o+=`<option value="${ch}">${ch}</option>`);
+  sel.innerHTML=o; sel.value=cur||'all';
+
+  renderWrong();
+}
+function updateCountdown(){
+  const d=new Date(EC.examDate+'T00:00:00'); const n=new Date(); const diff=Math.ceil((d-n)/864e5);
+  $('#ecCountdown').textContent=diff>=0?diff:'已过期';
+}
+$('#ecExamDate').addEventListener('change',e=>{ EC.examDate=e.target.value; commit(); updateCountdown(); updateStats(); });
+
+/* ---- 题库练习 ---- */
+let quizState={list:[],idx:0,sel:null,answered:false};
+$('#quizStart').addEventListener('click',()=>{
+  const sj=$('#quizSubject').value, ch=$('#quizChapter').value;
+  let list=QUIZ.filter(q=>(sj==='all'||q.subj===sj)&&(ch==='all'||q.chap===ch));
+  if(!list.length){ $('#quizArea').innerHTML='<div class="note">该筛选下暂无题目，换一个条件试试。</div>'; return; }
+  list=list.slice().sort(()=>Math.random()-0.5);
+  quizState={list,idx:0,sel:null,answered:false};
+  renderQuiz();
+});
+$('#quizWrong').addEventListener('click',()=>{
+  const list=QUIZ.filter(q=>EC.wrong.includes(q._id));
+  if(!list.length){ $('#quizArea').innerHTML='<div class="note">错题本还是空的，先去练习吧～</div>'; return; }
+  quizState={list:list.slice().sort(()=>Math.random()-0.5),idx:0,sel:null,answered:false};
+  renderQuiz();
+});
+QUIZ.forEach((q,i)=>q._id=i);
+function renderQuiz(){
+  const q=quizState.list[quizState.idx]; if(!q){ $('#quizArea').innerHTML='<div class="note">练习完成 🎉</div>'; return; }
+  $('#ecQuizStat').textContent=`${quizState.idx+1}/${quizState.list.length}`;
+  let opts='';
+  q.opt.forEach((o,i)=>{ opts+=`<div class="opt" data-i="${i}"><span class="mk">${'ABCD'[i]}</span>${o}</div>`; });
+  $('#quizArea').innerHTML=`<div class="quiz">
+    <div class="meta"><span class="pill ${q.subj==='基础'?'blue':'purple'}">${q.subj}</span><span>${q.chap}</span></div>
+    <div class="qtext">${quizState.idx+1}. ${q.q}</div>
+    <div id="optBox">${opts}</div>
+    <div class="explain" id="explain"><b>解析：</b>${q.ex}</div>
+    <div class="foot">
+      <button class="btn primary" id="submitAns">提交答案</button>
+      <button class="btn green" id="nextQ" style="display:none">下一题 →</button>
+      <span class="scoreband" id="feedback"></span>
+    </div>
+  </div>`;
+  $$('#optBox .opt').forEach(el=>el.addEventListener('click',()=>{ if(quizState.answered)return; $$('#optBox .opt').forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); quizState.sel=+el.dataset.i; }));
+  $('#submitAns').addEventListener('click',()=>{
+    if(quizState.sel===null){ toast('请先选择一个答案'); return; }
+    quizState.answered=true; setTimeout(()=>{},0);
+    const correct=q.ans;
+    $$('#optBox .opt').forEach((el,i)=>{ if(i===correct)el.classList.add('correct'); if(i===quizState.sel&&i!==correct)el.classList.add('wrong'); });
+    $('#explain').classList.add('show');
+    const ok=quizState.sel===correct;
+    $('#feedback').innerHTML=ok?'<span style="color:var(--green)">✔ 答对</span>':'<span style="color:var(--red)">✘ 答错，已加入错题本</span>';
+    if(!ok && !EC.wrong.includes(q._id)){ EC.wrong.push(q._id); }
+    $('#submitAns').style.display='none'; $('#nextQ').style.display='inline-block';
+    commit();
+  });
+  $('#nextQ').addEventListener('click',()=>{ quizState.idx++; quizState.sel=null; quizState.answered=false; renderQuiz(); });
+}
+function renderWrong(){
+  if(!EC.wrong.length){ $('#wrongBox').style.display='none'; return; }
+  $('#wrongBox').style.display='block'; $('#wrongCount').textContent=EC.wrong.length;
+  let h='';
+  EC.wrong.forEach(id=>{ const q=QUIZ[id]; if(!q)return; h+=`<li><span class="pill ${q.subj==='基础'?'blue':'purple'}">${q.subj}</span> ${q.q} <a data-id="${id}">[重做]</a></li>`; });
+  $('#wrongList').innerHTML=h;
+  $$('#wrongList a').forEach(a=>a.addEventListener('click',()=>{ quizState={list:[QUIZ[+a.dataset.id]],idx:0,sel:null,answered:false}; renderQuiz(); window.scrollTo({top:document.querySelector('#panel-ec').offsetTop,behavior:'smooth'}); }));
+}
+
+/* ================= 今日总览 ================= */
+function renderOverview(){
+  const enDone=(EN.tasks[todayStr()]||{}); const enDc=Object.values(enDone).filter(Boolean).length;
+  const next=EC_CHAPTERS.findIndex((c,i)=>!EC.chapters[i]);
+  const isWeekend=[0,6].includes(new Date().getDay());
+  const enMin=isWeekend?45:30, ecMin=isWeekend?90:45;
+  let h='';
+  h+=ovItem('🇬🇧','英语 · '+Math.round(enMin)+' 分钟',`学习包 Lesson ${dayOfYear()%EN_LESSONS.length+1}：词汇+阅读+听力+口语各约 ${Math.round(enMin/4)} 分钟。今日已打卡 ${enDc}/4 项。`, EN.actual?`已记录 ${EN.actual} 分钟`:'未记录');
+  if(next>=0) h+=ovItem('💼','经济师 · '+ecMin+' 分钟',`下一章：<b>${EC_CHAPTERS[next].name}</b>。建议配套做本题库对应章节 10 题。`, EC.chapters[next]?'已完成':'待学');
+  else h+=ovItem('💼','经济师 · 冲刺',`全部章节完成，进入真题模考 + 错题复盘阶段。`,'全部完成');
+  h+=ovItem('⭐','错题复盘',`当前错题本 ${EC.wrong.length} 题，建议每天回看 5–10 道。`, EC.wrong.length?EC.wrong.length+' 题':'暂无');
+  $('#ovList').innerHTML=h;
+}
+function ovItem(ic,title,tx,mini){ return `<div class="overview-item"><div class="ic" style="background:var(--brand-soft)">${ic}</div><div class="tx"><b>${title}</b><span>${tx}</span></div><span class="miniStat">${mini}</span></div>`; }
+
+/* ================= 统计 & 初始化 ================= */
+function updateStats(){
+  let streak=0; const d=new Date();
+  while(true){ const s=d.toISOString().slice(0,10); if(EN.log[s]&&EN.log[s].actual>0){streak++;d.setDate(d.getDate()-1);} else break; }
+  $('#stStreak').textContent=streak;
+  $('#stEnMin').textContent=EN.actual||0;
+  const done=EC.chapters?Object.values(EC.chapters).filter(Boolean).length:0;
+  $('#stChap').textContent=done+'/'+EC_CHAPTERS.length;
+  const ed=new Date(EC.examDate+'T00:00:00'); const diff=Math.ceil((ed-new Date())/864e5);
+  $('#stCountdown').textContent=diff>=0?diff:'—';
+  renderOverview();
+}
+
+/* tab 切换 */
+$$('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  $$('nav.tabs button').forEach(x=>x.classList.remove('active'));
+  $$('.panel').forEach(p=>p.classList.remove('active'));
+  b.classList.add('active'); $('#panel-'+b.dataset.tab).classList.add('active');
+}));
+
+/* 清空数据 */
+$('#clearData').addEventListener('click',()=>{
+  if(confirm('确定清空所有学习记录？此操作会同步清空云端（多设备一并清空），不可恢复。')){
+    EN.target=30; EN.actual=0; EN.tasks={}; EN.log={};
+    EC.examDate='2026-11-07'; EC.chapters={}; EC.wrong=[]; EC.quizDone=0;
+    commit(); renderEn(); renderEc(); updateStats(); toast('已清空');
+  }
+});
+
+/* ================= 同步设置 UI ================= */
+const _c=JSON.parse(localStorage.getItem(K_SYNC)||'{}');
+if(_c.owner)$('#syncOwner').value=_c.owner;
+if(_c.repo)$('#syncRepo').value=_c.repo;
+if(_c.branch)$('#syncBranch').value=_c.branch;
+if(_c.token)$('#syncToken').value=_c.token;
+
+$('#syncSave').addEventListener('click',()=>{
+  const c={owner:$('#syncOwner').value.trim(),repo:$('#syncRepo').value.trim(),branch:$('#syncBranch').value.trim()||'main',token:$('#syncToken').value.trim()};
+  if(!c.owner||!c.repo||!c.token){ toast('请填完整：用户名 / 仓库名 / 令牌'); return; }
+  localStorage.setItem(K_SYNC,JSON.stringify(c)); toast('已保存同步设置');
+  setSync('已保存，正在从云端拉取…'); pull();
+});
+$('#syncTest').addEventListener('click',async()=>{
+  const cfg=getCfg(); if(!cfg.ok){ setSync('请先保存设置'); return; }
+  const r=await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}`,{headers:hdr(cfg)});
+  if(r.ok) setSync('✅ 连接成功，仓库可访问'); else { const j=await r.json().catch(()=>({})); setSync('⚠️ 连接失败 '+r.status+(j.message?': '+j.message:'')); }
+});
+$('#syncPush').addEventListener('click',()=>{ if(!getCfg().ok){ setSync('请先保存设置'); return; } push(); });
+$('#syncPull').addEventListener('click',()=>{ if(!getCfg().ok){ setSync('请先保存设置'); return; } pull(); });
+
+/* 页面隐藏时主动上传一次，避免漏同步 */
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden' && getCfg().ok) push(); });
+
+/* 启动 */
+$('#todayDate').textContent=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+renderEn(); renderEc(); updateStats();
+if(getCfg().ok){ setSync('☁️ 正在从云端拉取最新…'); pull(); }
+</script>
+</body>
+</html>
